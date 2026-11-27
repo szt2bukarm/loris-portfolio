@@ -10,6 +10,7 @@ import Loader from "./Loader";
 
 import { Analytics } from "@vercel/analytics/next"
 
+
 import TabTitleLooper from "./TabTitleLooper";
 
 export const metadata: Metadata = {
