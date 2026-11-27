@@ -94,13 +94,21 @@ export default function Hero() {
         }
     }
 
+    const hasPlayedRef = useRef(false);
+
     const splitHeroText = () => {
         if (titleRef.current && subtitleRef.current) {
             document.fonts.ready.then(() => {
-                // Split title
+                if (!titleRef.current || !subtitleRef.current) return;
+                const isResplit = hasPlayedRef.current;
+                hasPlayedRef.current = true;
+
+                // Kill any in-flight tweens so they can't fight the new split
                 if (splitRef.current) {
+                    gsap.killTweensOf(splitRef.current.lines);
                     splitRef.current.revert();
                 }
+                gsap.killTweensOf(subtitleRef.current);
 
                 const splitTitle = new SplitText(titleRef.current, {
                     type: "lines",
@@ -116,6 +124,13 @@ export default function Hero() {
                         wrapper.appendChild(line);
                     }
                 });
+
+                // On resize re-splits, just show the text without replaying
+                if (isResplit) {
+                    gsap.set(titleRef.current, { opacity: 1 });
+                    gsap.set(subtitleRef.current, { opacity: 1, y: 0 });
+                    return;
+                }
 
                 // Animate title lines
                 gsap.fromTo(splitTitle.lines,
@@ -158,10 +173,10 @@ export default function Hero() {
         updateDimensions();
 
         // Run animation once on mount
-        setTimeout(() => {
+        const splitTimeout = setTimeout(() => {
             splitHeroText();
         }, 2500);
-        setTimeout(() => {
+        const keychainTimeout = setTimeout(() => {
             setTriggerAnimation(true);
         }, 2000);
 
@@ -193,6 +208,8 @@ export default function Hero() {
         window.addEventListener("resize", handleResize);
 
         return () => {
+            clearTimeout(splitTimeout);
+            clearTimeout(keychainTimeout);
             window.removeEventListener("resize", handleResize);
         };
 

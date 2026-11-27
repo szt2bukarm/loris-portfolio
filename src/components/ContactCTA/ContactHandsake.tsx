@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useEffect } from "react";
 import UnicornScene from "unicornstudio-react";
 import gsap from "gsap";
@@ -20,7 +21,7 @@ export default function ContactHandsake({ onClick }: { onClick: () => void }) {
                 <div className="w-[180%] h-[188%] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mt-1">
                     <UnicornScene jsonFilePath="/handshake.json" dpi={1} />
                 </div>1
-                <img src="/handshake_overlay.webp" alt="handshake overlay" className="w-full h-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blend-lighten scale-[1.06] opacity-75" />
+                <Image src="/handshake_overlay.webp" alt="handshake overlay" width={0} height={0} sizes="(max-width: 640px) 250px, 500px" className="w-full h-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blend-lighten scale-[1.06] opacity-75" />
             </div>
 
             <div className="flex flex-col items-center justify-center mt-[60px] sm:[@media(max-height:750px)]:-mt-[40px] sm:[@media(max-height:500px)]:translate-y-[-100px] z-10">

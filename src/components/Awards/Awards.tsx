@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image";
 import gsap from "gsap";
 import { useState } from "react";
 import { SplitText } from "gsap/SplitText";
@@ -86,9 +87,12 @@ const SpawnedImage = ({ src, zIndex, onEnterComplete }: { src: string; zIndex: n
     }, []);
 
     return (
-        <img
+        <Image
             ref={ref}
             src={src}
+            width={0}
+            height={0}
+            sizes="(max-width: 768px) 90vw, 500px"
             className="absolute top-1/2 left-0 w-full h-auto rounded-[13px] shadow-lg will-change-transform"
             style={{ zIndex }}
             alt="award image"

@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image";
 import GrayButton from "../Common/GrayButton";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -71,9 +72,12 @@ export default function ContactCTA() {
             >
                 {/* Image */}
                 <div className="absolute inset-[2px] rounded-[24px] overflow-hidden z-0">
-                    <img
+                    <Image
                         alt="contact background image"
                         src="/assets/contact_bg.webp"
+                        width={0}
+                        height={0}
+                        sizes="100vw"
                         className="w-full min-h-[70vh] max-h-[70vh] h-[89vh] object-cover object-[80%] md:object-[70%] xl:object-[85%]"
                     />
                     <div className="absolute bottom-0 w-full h-[400px] bg-gradient-to-b from-transparent to-black/90 z-10" />
@@ -98,10 +102,10 @@ export default function ContactCTA() {
                 >
                     <div className="flex items-center mb-[15px]">
                         <div className="w-[65px] h-[65px] rounded-full p-[2.5px] flex items-center justify-center bg-gradient-to-b from-white to-midgray ">
-                            <img alt="Portrait of Loris" src="/assets/loris.webp" className="w-full h-full object-cover rounded-full" />
+                            <Image alt="Portrait of Loris" src="/assets/loris.webp" width={65} height={65} sizes="65px" className="w-full h-full object-cover rounded-full" />
                         </div>
                         <div className="w-[65px] h-[65px] rounded-full p-[2.5px] flex items-center justify-center bg-gradient-to-b from-white to-midgray -ml-5">
-                            <img alt="Icon representing a future client" src="/assets/client_icon.webp" className="w-full h-full object-cover rounded-full" />
+                            <Image alt="Icon representing a future client" src="/assets/client_icon.webp" width={65} height={65} sizes="65px" className="w-full h-full object-cover rounded-full" />
                         </div>
                     </div>
 

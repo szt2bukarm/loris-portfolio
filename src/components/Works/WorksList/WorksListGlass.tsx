@@ -407,19 +407,27 @@ export default function WorksListGlass({ hoveredIndex, hasPlayed, shouldScale, o
         // --- Render Loop ---
         const clock = new THREE.Clock();
         let frameId: number;
+        let lastTime = 0;
+        const REF_FPS = 120; // Per-frame constants below were tuned at this refresh rate
 
         function animate() {
             frameId = requestAnimationFrame(animate);
             if (pausedRef.current) return;
 
             const time = clock.getElapsedTime();
+            const dt = Math.min(time - lastTime, 0.1);
+            lastTime = time;
+            // Frame-rate independent scale: 1 = one frame at REF_FPS
+            const k = dt * REF_FPS;
+            // Convert a per-frame lerp factor into one that is independent of frame rate
+            const lerpK = (a: number) => 1 - Math.pow(1 - a, k);
             const state = stateRef.current;
 
             // Spin
             if (Math.abs(state.spinVelocity - CONFIG.idleSpeed) > 0.0001 && state.spinVelocity !== 0.25) {
-                state.spinVelocity += (CONFIG.idleSpeed - state.spinVelocity) * 0.05;
+                state.spinVelocity += (CONFIG.idleSpeed - state.spinVelocity) * lerpK(0.05);
             }
-            carouselGroup.rotation.y -= state.spinVelocity;
+            carouselGroup.rotation.y -= state.spinVelocity * k;
 
             state.blades.forEach((b, i) => {
                 if (!b.group) return;
@@ -434,7 +442,7 @@ export default function WorksListGlass({ hoveredIndex, hasPlayed, shouldScale, o
 
                 // Vertical Lift
                 const targetLift = isHovered ? CONFIG.liftHeight : 0;
-                b.group.position.y += (float + targetLift - b.group.position.y) * 0.12;
+                b.group.position.y += (float + targetLift - b.group.position.y) * lerpK(0.12);
 
                 // Opacity Dimming
                 const targetOpacity = (state.hoveredIndex === -1)
@@ -442,17 +450,17 @@ export default function WorksListGlass({ hoveredIndex, hasPlayed, shouldScale, o
                     : (isHovered ? CONFIG.activeOpacity : CONFIG.dimOpacity);
 
                 [b.faceMat, b.edgeMat, b.photoMatF, b.photoMatB].forEach(m => {
-                    if (m) m.opacity += (targetOpacity - m.opacity) * 0.15;
+                    if (m) m.opacity += (targetOpacity - m.opacity) * lerpK(0.15);
                 });
 
                 // Emissive feedback
                 if (b.edgeMat) {
                     const targetGlow = isHovered ? 1.5 : 0.2;
-                    b.edgeMat.emissiveIntensity += (targetGlow - b.edgeMat.emissiveIntensity) * 0.1;
+                    b.edgeMat.emissiveIntensity += (targetGlow - b.edgeMat.emissiveIntensity) * lerpK(0.1);
                 }
                 if (b.faceMat) {
                     const targetEmiss = isHovered ? 0.3 : 0.0;
-                    b.faceMat.emissiveIntensity += (targetEmiss - b.faceMat.emissiveIntensity) * 0.1;
+                    b.faceMat.emissiveIntensity += (targetEmiss - b.faceMat.emissiveIntensity) * lerpK(0.1);
                 }
             });
 

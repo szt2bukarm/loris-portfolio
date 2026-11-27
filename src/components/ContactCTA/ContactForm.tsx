@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import GrayButton from "../Common/GrayButton";
 import { useGSAP } from "@gsap/react";
@@ -176,10 +177,10 @@ export default function ContactForm({ onClose }: { onClose: () => void }) {
                 <div className="flex flex-col items-center z-10 mb-[25px] pointer-events-none">
                     <div className="flex items-center mb-[15px]">
                         <div data-gsap='contact-personicon' className="w-[65px] h-[65px] rounded-full p-[2.5px] flex items-center justify-center bg-gradient-to-b from-white to-midgray ">
-                            <img alt="Portrait of Loris" src="/assets/loris.webp" className="w-full h-full object-cover rounded-full" />
+                            <Image alt="Portrait of Loris" src="/assets/loris.webp" width={65} height={65} sizes="65px" className="w-full h-full object-cover rounded-full" />
                         </div>
                         <div data-gsap='contact-personicon' className="w-[65px] h-[65px] rounded-full p-[2.5px] flex items-center justify-center bg-gradient-to-b from-white to-midgray -ml-5">
-                            <img alt="Icon representing a future client" src="/assets/client_icon.webp" className="w-full h-full object-cover rounded-full" />
+                            <Image alt="Icon representing a future client" src="/assets/client_icon.webp" width={65} height={65} sizes="65px" className="w-full h-full object-cover rounded-full" />
                         </div>
                     </div>
 

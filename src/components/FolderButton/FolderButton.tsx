@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useMemo } from "react";
 
 const workImages = [
@@ -29,20 +30,26 @@ export default function FolderButton({ isExternalHover }: { isExternalHover?: bo
 
     return (
         <div data-gsap="folder-button" className="group relative w-[120px] h-[90px] [perspective:500px] overflow-visible cursor-pointer">
-            <img alt="backplate of folder" src="/assets/folder/folder_back.png" className={`w-[120px] h-[90px] object-contain group-hover:translate-y-[2px] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${hoverClass}`} />
+            <Image alt="backplate of folder" src="/assets/folder/folder_back.png" width={120} height={90} sizes="120px" className={`w-[120px] h-[90px] object-contain group-hover:translate-y-[2px] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${hoverClass}`} />
 
-            <img
+            <Image
                 alt="thumbnail of a project"
+                width={120}
+                height={90}
+                sizes="120px"
                 src={`/assets/project_images/${randomImages[0]}`}
                 className={`absolute top-[-50px] left-[40px] w-full h-full scale-[0.5] rotate-[-70deg] object-cover origin-bottom transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] border border-midgray rounded-[10px] group-hover:top-[-55px] ${hoverClassImg1}`}
             />
-            <img
+            <Image
                 alt="thumbnail of a project"
+                width={120}
+                height={90}
+                sizes="120px"
                 src={`/assets/project_images/${randomImages[1]}`}
                 className={`absolute top-[-50px] left-[-40px] w-full h-full scale-[0.55] rotate-[70deg] object-cover origin-bottom transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] border border-midgray rounded-[10px] group-hover:top-[-65px] ${hoverClassImg2}`}
             />
 
-            <img alt="frontplate of folder" src="/assets/folder/folder_front.png" className={`absolute top-2 left-1/2 -translate-x-1/2 min-w-[125px] min-h-full object-contain origin-bottom transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:[transform:translateX(-50%)_rotateX(-30deg)] ${hoverClassFront}`} />
+            <Image alt="frontplate of folder" src="/assets/folder/folder_front.png" width={125} height={90} sizes="125px" className={`absolute top-2 left-1/2 -translate-x-1/2 min-w-[125px] min-h-full object-contain origin-bottom transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:[transform:translateX(-50%)_rotateX(-30deg)] ${hoverClassFront}`} />
         </div>
     );
 }

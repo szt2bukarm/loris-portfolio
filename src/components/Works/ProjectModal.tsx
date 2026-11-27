@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
+import imageSizes from "@/app/data/imageSizes.json";
 import gsap from "gsap";
 import { ReactLenis } from "@studio-freight/react-lenis";
 import projects from "@/app/data/projects";
@@ -337,12 +339,15 @@ export default function ProjectModal({ slug, onClose, isOpen, onAnimationComplet
                                 <div className="relative w-full h-[330px] md:h-[500px] flex items-end justify-center ">
                                     <div className="z-0 absolute top-0 left-0 w-full h-[300px] md:h-[500px]" style={{ WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 0%, black 45%, transparent 85%)' }}>
                                         {project.bannerType == "image" && (
-                                            <img
+                                            <Image
                                                 alt="banner of the project"
                                                 src={project.banner}
+                                                width={0}
+                                                height={0}
+                                                sizes="(max-width: 1024px) 100vw, 75vw"
+                                                priority
+                                                quality={90}
                                                 className="min-w-full h-full object-cover object-[50%_60%] will-change-auto"
-                                                /* @ts-ignore */
-                                                fetchPriority="high"
                                                 decoding="async"
                                             />
                                         )}
@@ -394,12 +399,16 @@ export default function ProjectModal({ slug, onClose, isOpen, onAnimationComplet
                                                 <div style={{ gridTemplateColumns: `repeat(${windowWidth < 724 ? (structure.mobileGrid || structure.grid) : structure.grid}, 1fr)` }} className={`w-full h-full grid gap-[10px]`}>
                                                     {structure.images.map((image, i) => {
                                                         const currentIndex = globalImageIndex++;
+                                                        const [imgW, imgH] = (imageSizes as Record<string, number[]>)[image] || [1600, 1000];
                                                         return (
-                                                            <img
+                                                            <Image
                                                                 alt="image of the project"
                                                                 ref={el => { if (el && imagesRef.current) imagesRef.current[currentIndex] = el }}
                                                                 key={i}
                                                                 src={image}
+                                                                width={imgW}
+                                                                height={imgH}
+                                                                sizes={`(max-width: 724px) ${Math.round(100 / (structure.mobileGrid || structure.grid))}vw, (max-width: 1024px) ${Math.round(100 / structure.grid)}vw, ${Math.round(75 / structure.grid)}vw`}
                                                                 className={`opacity-0 w-full h-full object-cover`}
                                                                 style={{ borderRadius: `${structure.round}px` }}
                                                                 onLoad={handleImageLoad}

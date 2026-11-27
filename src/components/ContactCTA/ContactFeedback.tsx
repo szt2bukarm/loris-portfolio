@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useGSAP } from "@gsap/react"
 import gsap from "gsap"
 import { useRef, useState } from "react"
@@ -71,7 +72,7 @@ export default function ContactFeedback() {
         </p>
       )}
       {image !== null && (
-        <img src={image} alt={name} className="h-[30px] object-contain mb-[16px]" />
+        <Image src={image} alt={name} width={0} height={0} sizes="200px" className="h-[30px] w-auto object-contain mb-[16px]" />
       )}
       <p
         className="text-md font-ppregular text-white leading-[130%]"

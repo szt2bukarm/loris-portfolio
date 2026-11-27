@@ -78,7 +78,12 @@ export default function PhysicsKeychain({ modelPath }: PhysicsKeychainProps) {
     const PIVOT_OFFSET = LINK_LENGTH / 2;
     const LINK_MASS = 0.15;
     const FIXED_POINT = new THREE.Vector3(0, 11, 0);
-    const TIME_STEP = 1 / 60; // Back to standard 60hz for performance
+    const TIME_STEP = 1 / 60; // Fixed physics step (60hz), decoupled from display refresh
+    const MAX_SUBSTEPS = 8;
+    // Simulation speed multipliers (1 = real time). Tune these to taste.
+    const DESKTOP_SPEED = 2.4;
+    const MOBILE_SPEED = 2.5;
+    const physicsAccumulatorRef = useRef(0);
     const LINK_DAMPING = 0.3;
     const OBJECT_TARGET_HEIGHT = 8.0;
     const OBJECT_MASS = 2.0;
@@ -291,17 +296,32 @@ export default function PhysicsKeychain({ modelPath }: PhysicsKeychainProps) {
                 mouseBody.position.set(0, mouseTargetRef.current.y, mouseTargetRef.current.z);
             }
 
-            // Apply spring force manually if spring exists
-            if (mouseSpringRef.current) {
-                mouseSpringRef.current.applyForce();
+            // Step physics with a fixed timestep driven by real elapsed time,
+            // so simulation speed is independent of display refresh rate.
+            const speedFactor = isMobileRef.current ? MOBILE_SPEED : DESKTOP_SPEED;
+            // Clamp delta to avoid a spiral of death after tab switches / hitches
+            physicsAccumulatorRef.current += Math.min(delta, 0.1) * speedFactor;
+
+            let substeps = 0;
+            while (physicsAccumulatorRef.current >= TIME_STEP && substeps < MAX_SUBSTEPS) {
+                // Forces are cleared after every internal step, so apply them per substep
+                if (mouseSpringRef.current) {
+                    mouseSpringRef.current.applyForce();
+                }
+                const ring = keyRingBodyRef.current;
+                if (ring) {
+                    const e = new CANNON.Vec3();
+                    ring.quaternion.toEuler(e);
+                    let y = e.y % (2 * Math.PI);
+                    if (y > Math.PI) y -= 2 * Math.PI;
+                    if (y < -Math.PI) y += 2 * Math.PI;
+                    ring.torque.y += -2.0 * y - 0.5 * ring.angularVelocity.y;
+                }
+                world.step(TIME_STEP);
+                physicsAccumulatorRef.current -= TIME_STEP;
+                substeps++;
             }
-
-            // Note: fingerBodyRef is now dynamic. We don't manually set its position.
-            // Theoretical manual clamping or damping could go here if needed.
-
-            // Step physics
-            const speedFactor = isMobileRef.current ? 2.5 : 0;
-            world.step(TIME_STEP, delta * speedFactor);
+            if (substeps === MAX_SUBSTEPS) physicsAccumulatorRef.current = 0;
 
             // Update mesh positions
             chainMeshesRef.current.forEach((m, i) => {
@@ -313,13 +333,6 @@ export default function PhysicsKeychain({ modelPath }: PhysicsKeychainProps) {
             if (keyRingMeshRef.current && keyRingBodyRef.current) {
                 keyRingMeshRef.current.position.copy(keyRingBodyRef.current.position as any);
                 keyRingMeshRef.current.quaternion.copy(keyRingBodyRef.current.quaternion as any);
-
-                const e = new CANNON.Vec3();
-                keyRingBodyRef.current.quaternion.toEuler(e);
-                let y = e.y % (2 * Math.PI);
-                if (y > Math.PI) y -= 2 * Math.PI;
-                if (y < -Math.PI) y += 2 * Math.PI;
-                keyRingBodyRef.current.torque.y += -2.0 * y - 0.5 * keyRingBodyRef.current.angularVelocity.y;
             }
 
             renderer.render(scene, camera);

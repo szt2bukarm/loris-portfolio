@@ -1,4 +1,5 @@
 "use client"
+import Image from "next/image";
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
 import { ScrollTrigger } from "gsap/all"
@@ -272,10 +273,13 @@ const ExperienceLarge = () => {
 
                 <div className="absolute left-1/2 -translate-x-1/2 top-[33px] h-full pointer-events-none">
                     <div className="sticky top-[50vh] -translate-y-1/2 flex justify-center">
-                        <img
+                        <Image
                             alt="icon for experience section"
                             src="/icons/experience_icon.png"
-                            className="w-[92px]"
+                            width={92}
+                            height={92}
+                            sizes="92px"
+                            className="w-[92px] h-auto"
                         />
                     </div>
                 </div>
